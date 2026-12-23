@@ -1,0 +1,234 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CT Question Bank</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:'DM Sans',sans-serif;background:#0a1628;min-height:100vh;color:#e2e8f0;padding-bottom:80px}button{font-family:inherit;cursor:pointer}
+.hide{display:none!important}
+.sticky{position:sticky;top:0;z-index:9;background:rgba(10,22,40,.94);border-bottom:1px solid #0e749055;padding:10px}.row{max-width:860px;margin:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.pill,.hbtn{padding:5px 12px;border-radius:20px;font-size:.8em;font-weight:600;background:#ffffff1a;border:1px solid #fff3;color:#e2e8f0}
+.prog{flex-basis:100%;height:5px;background:#ffffff1a;border-radius:8px}#fill{height:100%;width:0;background:linear-gradient(90deg,#0e7490,#22d3ee);border-radius:8px}
+.card{max-width:700px;margin:40px auto;padding:36px 24px;background:#ffffff0d;border:1px solid #0e749066;border-radius:24px;text-align:center;box-shadow:0 40px 80px #0008}
+.icon{font-size:3.5em}h1{font:900 2em 'Playfair Display',serif;color:#fff}.sub{color:#22d3ee;margin:6px 0}
+.by{letter-spacing:.2em;color:#94a3b8;margin:8px 0 22px}.by b{font:900 1.8em 'Playfair Display',serif;color:#22d3ee;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 20px}.chip{padding:7px 14px;border-radius:20px;background:#ffffff0f;border:1px solid #fff3;color:#94a3b8}.chip.on{border-color:#22d3ee;color:#22d3ee;background:#22d3ee22}
+label{display:block;margin:8px;color:#cbd5e1}
+.big{width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;font-size:1.05em;font-weight:700}
+.sec{max-width:860px;margin:28px auto 0;text-align:center;color:#22d3ee;font-weight:700}
+.q{max-width:860px;margin:14px auto;padding:22px;background:#fff;color:#0f172a;border-radius:20px;border-left:5px solid #0e74904d;scroll-margin-top:110px}.q.ok{border-left-color:#10b981}.q.no{border-left-color:#ef4444}
+.num{display:inline-block;background:#0e7490;color:#fff;border-radius:18px;padding:5px 12px;font-size:.85em;font-weight:700;margin-bottom:10px}.qt{font-weight:600;line-height:1.6;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;padding:12px 16px;margin-bottom:8px;border:2px solid #e2e8f0;border-radius:12px;background:#fff;color:#334155;font-size:.95em}.opt.ok{border-color:#10b981;background:#f0fdf4;color:#065f46}.opt.no{border-color:#ef4444;background:#fef2f2;color:#7f1d1d}
+.fb{margin-top:10px;padding:12px;border-radius:12px;background:#ecfeff;color:#155e75;line-height:1.7}
+.wrap{max-width:860px;margin:20px auto;padding:0 14px;text-align:center}
+#map{display:flex;flex-wrap:wrap;gap:6px;max-height:40vh;overflow:auto;margin-top:8px}#map button{width:44px;height:36px;border-radius:10px;border:1px solid #fff3;background:#ffffff0f;color:#fff}#map .ok{background:#10b981}#map .no{background:#ef4444}
+@media(max-width:600px){.q{margin:12px 10px;padding:16px 14px}.card{margin:20px 10px}}
+</style></head><body>
+<div class="sticky hide" id="bar"><div class="row"><span class="pill" id="sN"></span><span class="pill" id="sC"></span><span class="pill" id="sW"></span><span class="pill" id="sP"></span><span class="pill" id="sT"></span>
+<button class="hbtn" onclick="map.classList.toggle('hide')" aria-label="خريطة الأسئلة">🗺</button><button class="hbtn" onclick="home()" aria-label="الرئيسية">🏠</button><div class="prog"><div id="fill"></div></div><div id="map" class="hide"></div></div></div>
+<div class="card" id="start"><div class="icon">🩻</div><h1>CT Question Bank</h1><p class="sub">CT Intro · Brain · Chest · Abdomen &amp; Pelvis · Short Answer</p><p class="by">BY <b>Heba Zaki</b></p>
+<div id="resume"></div><p>اختر القسم</p><div class="chips" id="cats"></div>
+<label><input type="checkbox" id="shQ"> 🔀 لخبطة ترتيب الأسئلة (داخل كل قسم)</label><label><input type="checkbox" id="shO"> 🔁 لخبطة الاختيارات</label>
+<p>عدد الأسئلة: <b id="count"></b></p><button class="big" onclick="begin()">ابدأ الاختبار ▶</button></div>
+<div id="quiz" class="hide"><div id="cards"></div><div class="wrap"><button class="big" onclick="finish()">تسليم الاختبار</button></div><div id="result" class="card hide"></div></div>
+<script>
+const ALL=[
+{"cat": "mcq", "n": 1, "q": "Who designed the first CT scanner?", "opts": ["Raymond Damadian", "Wilhelm Roentgen", "Paul Lauterbur", "Sir Godfrey Hounsfield"], "c": 3, "exp": "Godfrey Hounsfield هو مخترع أول CT scanner"},
+{"cat": "mcq", "n": 2, "q": "In which year was the CT scanner designed?", "opts": ["1967", "1957", "1979", "1972"], "c": 0, "exp": "تم تصميم الجهاز سنة 1967"},
+{"cat": "mcq", "n": 3, "q": "The first CT scanner was put to commercial use in:", "opts": ["1985", "1967", "1972", "1979"], "c": 2, "exp": "بدأ الاستخدام التجاري سنة 1972"},
+{"cat": "mcq", "n": 4, "q": "The Hounsfield unit (HU) measures:", "opts": ["Magnetic field strength", "Slice thickness", "Radiation dose", "Radio-density"], "c": 3, "exp": "وحدة HU بتقيس radio-density للأنسجة"},
+{"cat": "mcq", "n": 5, "q": "The largest system of the CT machine, containing the couch, X-ray tube and detectors, is the:", "opts": ["Gantry", "Collimator", "Doctor's viewing console", "Operating console"], "c": 0, "exp": "الـ Gantry فيه الـ couch والـ X-ray tube والـ detectors"},
+{"cat": "mcq", "n": 6, "q": "Which of the following is a gas-filled detector material?", "opts": ["Sodium iodide", "Cadmium tungstate", "Cesium iodide", "Xenon"], "c": 3, "exp": "Xenon غاز، والباقي solid detectors"},
+{"cat": "mcq", "n": 7, "q": "What is the HU value of air?", "opts": ["-1000", "-70", "+1000", "0"], "c": 0, "exp": "الهوا HU بتاعه -1000"},
+{"cat": "mcq", "n": 8, "q": "What is the HU value of CSF (water)?", "opts": ["+65", "+1000", "0", "-1000"], "c": 2, "exp": "الـ CSF زي الميه HU = 0"},
+{"cat": "mcq", "n": 9, "q": "What is the HU value of bone?", "opts": ["+30", "-1000", "+1000", "0"], "c": 2, "exp": "العظم HU حوالي +1000"},
+{"cat": "mcq", "n": 10, "q": "Which imaging technique uses a rotating X-ray tube and a row of detectors?", "opts": ["Ultrasound", "CT", "MRI", "Gamma camera"], "c": 1, "exp": "الـ CT بيستخدم X-ray tube دوّار وصف detectors"},
+{"cat": "mcq", "n": 11, "q": "How many main components does the brain have?", "opts": ["3", "5", "4", "2"], "c": 0, "exp": "المخ 3 أجزاء: cerebrum وcerebellum وbrainstem"},
+{"cat": "mcq", "n": 12, "q": "Which of the following is NOT a main component of the brain?", "opts": ["Cerebrum", "Orbit", "Cerebellum", "Brainstem"], "c": 1, "exp": "Orbit هو محجر العين مش جزء من المخ"},
+{"cat": "mcq", "n": 13, "q": "The cerebrum is divided into:", "opts": ["Brainstem and spinal cord", "Right and left cerebellar hemispheres", "Anterior and posterior lobes", "Right and left cerebral hemispheres"], "c": 3, "exp": "الـ cerebrum نصين: right وleft cerebral hemispheres"},
+{"cat": "mcq", "n": 14, "q": "The cerebellum is divided into:", "opts": ["Right and left cerebellar hemispheres", "Right and left cerebral hemispheres", "Three lobes", "Brainstem and cerebrum"], "c": 0, "exp": "الـ cerebellum ليه right وleft hemispheres"},
+{"cat": "mcq", "n": 15, "q": "The word 'hemisphere' means half of a:", "opts": ["Sphere", "Cylinder", "Ventricle", "Cube"], "c": 0, "exp": "hemisphere معناها نص كرة"},
+{"cat": "mcq", "n": 16, "q": "The brainstem continues downward as the:", "opts": ["Cerebellum", "Cerebrum", "Lateral ventricle", "Spinal cord"], "c": 3, "exp": "الـ brainstem بيكمل لتحت كـ spinal cord"},
+{"cat": "mcq", "n": 17, "q": "The fluid inside the lateral ventricles is:", "opts": ["Lymph", "CSF", "Blood", "Bile"], "c": 1, "exp": "الـ lateral ventricles مليانة CSF"},
+{"cat": "mcq", "n": 18, "q": "The fluid-filled spaces in the middle of the cerebral hemispheres on axial CT are the:", "opts": ["Orbits", "Paranasal sinuses", "Cerebellar hemispheres", "Lateral ventricles"], "c": 3, "exp": "الفراغات المليانة سائل هي lateral ventricles"},
+{"cat": "mcq", "n": 19, "q": "The bone surrounding the brain is the:", "opts": ["Sternum", "Skull bone", "Scapula", "Sacrum"], "c": 1, "exp": "المخ محاط بعظم الـ skull"},
+{"cat": "mcq", "n": 20, "q": "On brain CT, the skull bone appears:", "opts": ["Black", "Same as CSF", "Bright white", "Dark gray"], "c": 2, "exp": "العظم عالي الـ density فيظهر أبيض ناصع"},
+{"cat": "mcq", "n": 21, "q": "At the level of the orbits, the ethmoidal air cells are part of the:", "opts": ["Paranasal sinuses", "Brainstem", "Spinal cord", "Ventricular system"], "c": 0, "exp": "ethmoidal air cells من الـ paranasal sinuses"},
+{"cat": "mcq", "n": 22, "q": "The structure that divides the nasal cavity into right and left sides is the:", "opts": ["Maxillary sinus", "Spinal cord", "Nasal septum", "Brainstem"], "c": 2, "exp": "الـ nasal septum بيقسم الأنف يمين وشمال"},
+{"cat": "mcq", "n": 23, "q": "Which paranasal sinus is seen in the coronal view beside the nasal septum?", "opts": ["Maxillary sinus", "Orbit", "Cerebellum", "Lateral ventricle"], "c": 0, "exp": "الـ maxillary sinus بيظهر جنب الـ nasal septum في coronal"},
+{"cat": "mcq", "n": 24, "q": "The plane that divides the head into front and back parts is:", "opts": ["Sagittal", "Oblique", "Coronal", "Axial"], "c": 2, "exp": "coronal plane بيقسم لأمام وخلف"},
+{"cat": "mcq", "n": 25, "q": "The plane that divides the head into right and left parts is:", "opts": ["Coronal", "Sagittal", "Oblique", "Axial"], "c": 1, "exp": "sagittal plane بيقسم ليمين وشمال"},
+{"cat": "mcq", "n": 26, "q": "The cross-sectional (horizontal) plane of the head is called:", "opts": ["Sagittal", "Coronal", "Axial", "Longitudinal"], "c": 2, "exp": "المقطع العرضي الأفقي اسمه axial"},
+{"cat": "mcq", "n": 27, "q": "The right and left cerebral hemispheres together form the:", "opts": ["Brainstem", "Cerebrum", "Cerebellum", "Spinal cord"], "c": 1, "exp": "النصين مع بعض بيكونوا cerebrum"},
+{"cat": "mcq", "n": 28, "q": "The lateral ventricles are located within the:", "opts": ["Brainstem", "Cerebral hemispheres", "Orbits", "Cerebellum"], "c": 1, "exp": "الـ lateral ventricles جوه الـ cerebral hemispheres"},
+{"cat": "mcq", "n": 29, "q": "The three main components of the brain are the cerebrum, cerebellum and:", "opts": ["Ventricle", "Brainstem", "Skull", "Orbit"], "c": 1, "exp": "المكون التالت هو brainstem"},
+{"cat": "mcq", "n": 30, "q": "How many cerebellar hemispheres are there?", "opts": ["3", "2", "1", "4"], "c": 1, "exp": "الـ cerebellum ليه 2 hemispheres"},
+{"cat": "mcq", "n": 31, "q": "CT chest is examined in how many main parts?", "opts": ["3", "5", "2", "4"], "c": 0, "exp": "CT chest بيتقسم 3: bone وmediastinum وlungs"},
+{"cat": "mcq", "n": 32, "q": "Which of the following is NOT one of the 3 main parts examined in CT chest?", "opts": ["Bone (chest wall)", "Mediastinum", "Liver", "Lungs"], "c": 2, "exp": "الـ liver من أعضاء الـ abdomen مش الصدر"},
+{"cat": "mcq", "n": 33, "q": "Each part of the CT chest is examined with:", "opts": ["The same window", "A different window", "No window", "Only the lung window"], "c": 1, "exp": "كل جزء ليه window مناسب لكثافته"},
+{"cat": "mcq", "n": 34, "q": "The right lung has how many lobes?", "opts": ["5", "2", "4", "3"], "c": 3, "exp": "الرئة اليمين 3 lobes"},
+{"cat": "mcq", "n": 35, "q": "The left lung has how many lobes?", "opts": ["2", "1", "4", "3"], "c": 0, "exp": "الرئة الشمال 2 lobes"},
+{"cat": "mcq", "n": 36, "q": "How many fissures separate the lobes of the right lung?", "opts": ["3", "1", "2", "4"], "c": 2, "exp": "3 lobes يفصلهم 2 fissures"},
+{"cat": "mcq", "n": 37, "q": "How many fissures separate the lobes of the left lung?", "opts": ["3", "2", "0", "1"], "c": 3, "exp": "2 lobes يفصلهم 1 fissure"},
+{"cat": "mcq", "n": 38, "q": "Which lung has a middle lobe?", "opts": ["Left lung", "Right lung", "Neither lung", "Both lungs"], "c": 1, "exp": "الـ middle lobe موجود في الرئة اليمين بس"},
+{"cat": "mcq", "n": 39, "q": "The left lung lobes are:", "opts": ["Upper, middle and lower", "Upper and middle", "Middle and lower", "Upper and lower"], "c": 3, "exp": "الشمال فيها upper وlower"},
+{"cat": "mcq", "n": 40, "q": "The right lung lobes are:", "opts": ["Upper and lower only", "Middle and lower only", "Upper and middle only", "Upper, middle and lower"], "c": 3, "exp": "اليمين فيها upper وmiddle وlower"},
+{"cat": "mcq", "n": 41, "q": "The trachea divides at the:", "opts": ["Carina", "Aortic arch", "Pylorus", "Hilum"], "c": 0, "exp": "الـ trachea بتتفرع عند الـ carina"},
+{"cat": "mcq", "n": 42, "q": "The carina is the:", "opts": ["Fissure of the lung", "Bifurcation of the trachea", "Tip of the heart", "Bifurcation of the aorta"], "c": 1, "exp": "الـ carina هي bifurcation of trachea"},
+{"cat": "mcq", "n": 43, "q": "The trachea divides into:", "opts": ["Right and left lungs", "Esophagus and aorta", "Right and left main bronchi", "Upper and lower lobes"], "c": 2, "exp": "بتتقسم لـ right وleft main bronchi"},
+{"cat": "mcq", "n": 44, "q": "The right bronchus supplies how many lung lobes?", "opts": ["3", "2", "1", "5"], "c": 0, "exp": "الـ right bronchus بيغذي 3 lobes"},
+{"cat": "mcq", "n": 45, "q": "The left bronchus supplies how many lung lobes?", "opts": ["3", "2", "1", "4"], "c": 1, "exp": "الـ left bronchus بيغذي 2 lobes"},
+{"cat": "mcq", "n": 46, "q": "Which window is best for evaluating the lung parenchyma?", "opts": ["Bone window", "Brain window", "Lung (pulmonary) window", "Mediastinal window"], "c": 2, "exp": "lung window هو الأفضل للـ parenchyma"},
+{"cat": "mcq", "n": 47, "q": "Which window is best for evaluating the ribs and sternum?", "opts": ["Mediastinal window", "Bone window", "Brain window", "Lung window"], "c": 1, "exp": "bone window مناسب للـ ribs والـ sternum"},
+{"cat": "mcq", "n": 48, "q": "Which window is best for the mediastinal vessels and esophagus?", "opts": ["Bone window", "Mediastinal window", "Brain window", "Lung window"], "c": 1, "exp": "mediastinal window بيوضح الأوعية والـ esophagus"},
+{"cat": "mcq", "n": 49, "q": "Which structure is best assessed on the bone window?", "opts": ["Esophagus", "Scapula", "Heart", "Mediastinal vessels"], "c": 1, "exp": "الـ scapula عظم فتتقيم على bone window"},
+{"cat": "mcq", "n": 50, "q": "In the mediastinum, the esophagus lies:", "opts": ["Behind the trachea", "Below the liver", "Inside the right lung", "In front of the sternum"], "c": 0, "exp": "الـ esophagus ورا الـ trachea"},
+{"cat": "mcq", "n": 51, "q": "The curved part of the aorta at the top of the mediastinum is the:", "opts": ["Descending aorta", "Ascending aorta", "Carina", "Aortic arch"], "c": 3, "exp": "الجزء المنحني هو aortic arch"},
+{"cat": "mcq", "n": 52, "q": "The part of the aorta that arises from the heart is the:", "opts": ["Pulmonary trunk", "Aortic arch", "Descending aorta", "Ascending aorta"], "c": 3, "exp": "اللي طالع من القلب هو ascending aorta"},
+{"cat": "mcq", "n": 53, "q": "The aorta seen beside the vertebra on axial chest CT is the:", "opts": ["Descending aorta", "Ascending aorta", "Carina", "Aortic arch"], "c": 0, "exp": "اللي جنب الـ vertebra هو descending aorta"},
+{"cat": "mcq", "n": 54, "q": "The thick-walled heart chamber labeled on chest CT is the:", "opts": ["Right atrium", "Left ventricle", "Trachea", "Left lung"], "c": 1, "exp": "left ventricle جداره سميك"},
+{"cat": "mcq", "n": 55, "q": "Which glands are seen on the lower chest slices, above the kidneys?", "opts": ["Thyroid glands", "Salivary glands", "Supra-renal (adrenal) glands", "Parathyroid glands"], "c": 2, "exp": "supra-renal glands فوق الكليتين"},
+{"cat": "mcq", "n": 56, "q": "On the lower chest CT slices, the liver is seen on the patient's:", "opts": ["Right side", "Posterior midline only", "Anterior midline only", "Left side"], "c": 0, "exp": "الكبد على يمين المريض"},
+{"cat": "mcq", "n": 57, "q": "What is the total number of lung lobes in both lungs?", "opts": ["4", "5", "3", "6"], "c": 1, "exp": "3 يمين + 2 شمال = 5 lobes"},
+{"cat": "mcq", "n": 58, "q": "What is the total number of fissures in both lungs?", "opts": ["3", "2", "4", "5"], "c": 0, "exp": "2 يمين + 1 شمال = 3 fissures"},
+{"cat": "mcq", "n": 59, "q": "The sternum, ribs and vertebra belong to which part of the chest CT?", "opts": ["Lungs", "Mediastinum", "Heart", "Bone (chest wall)"], "c": 3, "exp": "العظام دي تبع الـ chest wall"},
+{"cat": "mcq", "n": 60, "q": "The heart and great vessels are examined mainly in the:", "opts": ["Pleura", "Lungs", "Chest wall", "Mediastinum"], "c": 3, "exp": "القلب والأوعية الكبيرة في الـ mediastinum"},
+{"cat": "mcq", "n": 61, "q": "The liver is divided into how many lobes?", "opts": ["3", "4", "2", "8"], "c": 2, "exp": "الكبد 2 lobes: right وleft"},
+{"cat": "mcq", "n": 62, "q": "The liver is divided into how many segments?", "opts": ["6", "8", "2", "4"], "c": 1, "exp": "الكبد 8 segments"},
+{"cat": "mcq", "n": 63, "q": "Which vein divides the liver into right and left lobes?", "opts": ["Portal vein", "Left hepatic vein", "Right hepatic vein", "Middle hepatic vein"], "c": 3, "exp": "middle hepatic vein بيفصل اليمين عن الشمال"},
+{"cat": "mcq", "n": 64, "q": "Segments I to IV belong to the:", "opts": ["Caudate lobe only", "Gall bladder", "Left lobe", "Right lobe"], "c": 2, "exp": "segments I-IV تبع left lobe"},
+{"cat": "mcq", "n": 65, "q": "Segments V to VIII belong to the:", "opts": ["Both lobes equally", "Right lobe", "Left lobe", "Caudate lobe"], "c": 1, "exp": "segments V-VIII تبع right lobe"},
+{"cat": "mcq", "n": 66, "q": "Segment I of the liver is also called the:", "opts": ["Left lobe", "Caudate lobe", "Right lobe", "Quadrate lobe"], "c": 1, "exp": "Segment I هو caudate lobe"},
+{"cat": "mcq", "n": 67, "q": "The liver has a dual blood supply from:", "opts": ["Hepatic artery and hepatic vein", "Portal vein and IVC", "Aorta and IVC", "Hepatic artery and portal vein"], "c": 3, "exp": "الإمداد المزدوج: hepatic artery وportal vein"},
+{"cat": "mcq", "n": 68, "q": "What percentage of the liver's blood supply comes from the hepatic artery?", "opts": ["75%", "25%", "10%", "50%"], "c": 1, "exp": "الـ hepatic artery بيدي 25%"},
+{"cat": "mcq", "n": 69, "q": "What percentage of the liver's blood supply comes from the portal vein?", "opts": ["75%", "90%", "25%", "50%"], "c": 0, "exp": "الـ portal vein بيدي 75%"},
+{"cat": "mcq", "n": 70, "q": "How many hepatic veins drain into the IVC?", "opts": ["3", "4", "2", "5"], "c": 0, "exp": "3 hepatic veins: right وmiddle وleft"},
+{"cat": "mcq", "n": 71, "q": "The hepatic veins drain into the:", "opts": ["Inferior vena cava", "Splenic vein", "Portal vein", "Aorta"], "c": 0, "exp": "الـ hepatic veins بتصب في IVC"},
+{"cat": "mcq", "n": 72, "q": "The three hepatic veins are best seen:", "opts": ["On a plain X-ray", "After oral contrast only", "Without contrast", "After IV contrast (triphasic CT)"], "c": 3, "exp": "بتظهر أوضح بعد IV contrast في triphasic CT"},
+{"cat": "mcq", "n": 73, "q": "In the right lobe, the slice that shows the gall bladder (or near it) is:", "opts": ["Segment VII", "Segment V", "Segment VI", "Segment VIII"], "c": 1, "exp": "Segment V قريب من الـ GB"},
+{"cat": "mcq", "n": 74, "q": "In the right lobe, the slice that shows the right kidney (or near it) is:", "opts": ["Segment VII", "Segment VIII", "Segment V", "Segment VI"], "c": 3, "exp": "Segment VI قريب من right kidney"},
+{"cat": "mcq", "n": 75, "q": "If neither the GB nor the right kidney is seen, the anterior part of the right lobe is:", "opts": ["Segment V", "Segment VI", "Segment VIII", "Segment VII"], "c": 2, "exp": "من غير GB أو kidney الأمامي هو VIII"},
+{"cat": "mcq", "n": 76, "q": "If neither the GB nor the right kidney is seen, the posterior part of the right lobe is:", "opts": ["Segment VII", "Segment VI", "Segment V", "Segment VIII"], "c": 0, "exp": "من غير GB أو kidney الخلفي هو VII"},
+{"cat": "mcq", "n": 77, "q": "The caudate lobe is located between the:", "opts": ["MHV and LHV", "GB and right kidney", "Spleen and stomach", "IVC and portal vein"], "c": 3, "exp": "caudate lobe بين IVC وportal vein"},
+{"cat": "mcq", "n": 78, "q": "Segment IV lies between the:", "opts": ["MHV and LHV", "RHV and MHV", "GB and right kidney", "IVC and portal vein"], "c": 0, "exp": "Segment IV بين MHV وLHV"},
+{"cat": "mcq", "n": 79, "q": "Segment II lies:", "opts": ["Below the portal vein", "Next to the gall bladder", "Above (superior to) the portal vein", "Behind the IVC"], "c": 2, "exp": "Segment II فوق الـ portal vein"},
+{"cat": "mcq", "n": 80, "q": "Segment III lies:", "opts": ["Above the portal vein", "Next to the right kidney", "Below (inferior to) the portal vein", "Between the IVC and portal vein"], "c": 2, "exp": "Segment III تحت الـ portal vein"},
+{"cat": "mcq", "n": 81, "q": "Knowing the liver segments helps to:", "opts": ["Measure the HU of bone", "Distend the stomach", "Identify kidney zones", "Accurately locate pathology"], "c": 3, "exp": "الـ segments بتساعد تحدد مكان الـ pathology بدقة"},
+{"cat": "mcq", "n": 82, "q": "Knowledge of liver segments is important for:", "opts": ["Brain surgery", "Appendectomy", "Right or left hepatectomy", "Lung lobectomy"], "c": 2, "exp": "مهمة في التخطيط لـ hepatectomy"},
+{"cat": "mcq", "n": 83, "q": "Knowledge of liver segments is also useful for:", "opts": ["Liver transplantation", "Tonsillectomy", "Hip replacement", "Removal of kidney stones"], "c": 0, "exp": "مهمة في liver transplantation"},
+{"cat": "mcq", "n": 84, "q": "Which organ is seen next to the stomach on the left side?", "opts": ["Right kidney", "Urinary bladder", "Gall bladder", "Spleen"], "c": 3, "exp": "الـ spleen جنب المعدة على الشمال"},
+{"cat": "mcq", "n": 85, "q": "The gall bladder is seen next to the:", "opts": ["Heart", "Liver", "Spleen", "Urinary bladder"], "c": 1, "exp": "الـ gall bladder جنب الكبد"},
+{"cat": "mcq", "n": 86, "q": "The colon is part of the:", "opts": ["Stomach", "Urinary tract", "Small bowel", "Large bowel"], "c": 3, "exp": "الـ colon جزء من large bowel"},
+{"cat": "mcq", "n": 87, "q": "The urinary bladder is located in the:", "opts": ["Upper abdomen", "Chest", "Pelvis", "Skull"], "c": 2, "exp": "الـ urinary bladder في الـ pelvis"},
+{"cat": "mcq", "n": 88, "q": "Which bone lies at the back of the pelvis?", "opts": ["Scapula", "Sternum", "Sacrum", "Iliac bone"], "c": 2, "exp": "الـ sacrum في خلف الحوض"},
+{"cat": "mcq", "n": 89, "q": "Which bone forms the sides of the pelvis?", "opts": ["Iliac bone", "Sternum", "Sacrum", "Scapula"], "c": 0, "exp": "الـ iliac bone بيكوّن جانبي الحوض"},
+{"cat": "mcq", "n": 90, "q": "In the female pelvis, the uterus lies between the bladder and the:", "opts": ["Rectum", "Spleen", "Liver", "Kidney"], "c": 0, "exp": "الـ uterus بين bladder وrectum"},
+{"cat": "mcq", "n": 91, "q": "The rectum lies in the pelvis:", "opts": ["Inside the sacrum", "Behind the uterus", "Above the liver", "In front of the bladder"], "c": 1, "exp": "الـ rectum ورا الـ uterus"},
+{"cat": "mcq", "n": 92, "q": "Which large vessel lies in front of the spine in the abdomen?", "opts": ["Splenic vein", "Hepatic vein", "Aorta", "Portal vein"], "c": 2, "exp": "الـ aorta قدام العمود الفقري"},
+{"cat": "mcq", "n": 93, "q": "Which organ lies between the right and left lungs?", "opts": ["Spleen", "Liver", "Pancreas", "Heart"], "c": 3, "exp": "القلب بين الرئتين"},
+{"cat": "mcq", "n": 94, "q": "Which organ lies behind the heart near the aorta and carries food to the stomach?", "opts": ["Colon", "IVC", "Esophagus", "Trachea"], "c": 2, "exp": "الـ esophagus بينقل الأكل للمعدة ورا القلب"},
+{"cat": "mcq", "n": 95, "q": "Which large vein is seen beside the aorta on the upper abdominal slices?", "opts": ["Portal vein", "Splenic vein", "Inferior vena cava (IVC)", "Subclavian vein"], "c": 2, "exp": "الـ IVC وريد كبير جنب الـ aorta"},
+{"cat": "mcq", "n": 96, "q": "Which organ is seen in the left upper abdomen and may contain air?", "opts": ["Left kidney", "Liver", "Spleen", "Stomach"], "c": 3, "exp": "المعدة في أعلى الشمال وممكن يكون فيها هوا"},
+{"cat": "mcq", "n": 97, "q": "The pancreas is seen in front of the aorta and near the:", "opts": ["Heart", "Urinary bladder", "Left kidney", "Sacrum"], "c": 2, "exp": "الـ pancreas قدام الـ aorta وقريب من left kidney"},
+{"cat": "mcq", "n": 98, "q": "MHV stands for:", "opts": ["Medial heart vein", "Middle hilar vein", "Middle hepatic vein", "Main hepatic vein"], "c": 2, "exp": "MHV = Middle hepatic vein"},
+{"cat": "mcq", "n": 99, "q": "LHV stands for:", "opts": ["Lateral heart vein", "Lower hepatic vein", "Liver hilar vein", "Left hepatic vein"], "c": 3, "exp": "LHV = Left hepatic vein"},
+{"cat": "mcq", "n": 100, "q": "Segments II and III belong to the:", "opts": ["Both lobes", "Caudate lobe", "Left lobe", "Right lobe"], "c": 2, "exp": "Segments II وIII تبع left lobe"},
+{"cat": "mcq", "n": 101, "q": "The stomach is mainly made of:", "opts": ["Head, body and tail", "Upper, middle and lower zones", "Neck and fundus", "Fundus, body and pylorus"], "c": 3, "exp": "المعدة: fundus وbody وpylorus"},
+{"cat": "mcq", "n": 102, "q": "Food reaches the stomach from the:", "opts": ["Pancreas", "Duodenum", "Esophagus", "Colon"], "c": 2, "exp": "الأكل بيوصل من الـ esophagus"},
+{"cat": "mcq", "n": 103, "q": "Food passes from the stomach into the duodenum through the:", "opts": ["Fundus", "Greater curve", "Hilum", "Pylorus"], "c": 3, "exp": "الأكل بيعدي للـ duodenum من الـ pylorus"},
+{"cat": "mcq", "n": 104, "q": "The duodenum is made of how many parts?", "opts": ["2", "5", "3", "4"], "c": 3, "exp": "الـ duodenum 4 أجزاء"},
+{"cat": "mcq", "n": 105, "q": "The head of the pancreas lies within which part of the duodenum?", "opts": ["1st part", "3rd part", "2nd part", "4th part"], "c": 2, "exp": "رأس البنكرياس جوه 2nd part"},
+{"cat": "mcq", "n": 106, "q": "The uppermost part of the stomach, which can normally contain air, is the:", "opts": ["Neck", "Pylorus", "Body", "Fundus"], "c": 3, "exp": "الـ fundus أعلى جزء وممكن يحتوي هوا"},
+{"cat": "mcq", "n": 107, "q": "The bigger outer curve of the stomach is the:", "opts": ["Lesser curve", "Fundus", "Greater curve", "Pylorus"], "c": 2, "exp": "المنحنى الخارجي الكبير هو greater curve"},
+{"cat": "mcq", "n": 108, "q": "The smaller inner curve of the stomach is the:", "opts": ["Pylorus", "Greater curve", "Lesser curve", "Fundus"], "c": 2, "exp": "المنحنى الداخلي الصغير هو lesser curve"},
+{"cat": "mcq", "n": 109, "q": "To evaluate the stomach and bowel loops, it is better to distend them with:", "opts": ["No preparation", "A lower kV", "Oral fluid or oral contrast", "IV contrast only"], "c": 2, "exp": "oral contrast أو سوائل بتعمل distension"},
+{"cat": "mcq", "n": 110, "q": "Abdominal organs are always better assessed with:", "opts": ["Oral contrast only", "Bone window", "IV contrast", "No contrast"], "c": 2, "exp": "IV contrast بيحسن تقييم الأعضاء"},
+{"cat": "mcq", "n": 111, "q": "The normal pancreas looks like a:", "opts": ["Corn cob", "Pear", "Bean", "Triangle"], "c": 0, "exp": "البنكرياس الطبيعي شكله corn cob"},
+{"cat": "mcq", "n": 112, "q": "The part of the pancreas closest to the spleen is the:", "opts": ["Neck", "Tail", "Head", "Body"], "c": 1, "exp": "الـ tail أقرب جزء للـ spleen"},
+{"cat": "mcq", "n": 113, "q": "The part of the pancreas between the head and the tail is the:", "opts": ["Body", "Fundus", "Hilum", "Pylorus"], "c": 0, "exp": "الـ body بين head وtail"},
+{"cat": "mcq", "n": 114, "q": "Which of the following is an enzyme produced by the pancreas?", "opts": ["Gastric acid", "Bile", "Hemoglobin", "Amylase"], "c": 3, "exp": "Amylase إنزيم من البنكرياس"},
+{"cat": "mcq", "n": 115, "q": "Which of the following is produced by the pancreas?", "opts": ["Gastric juice", "Urine", "Bile", "Insulin"], "c": 3, "exp": "البنكرياس بيفرز insulin"},
+{"cat": "mcq", "n": 116, "q": "Pancreatic enzymes are carried along the:", "opts": ["Ureter", "Cystic duct", "Urethra", "Pancreatic duct"], "c": 3, "exp": "الإنزيمات بتمشي في pancreatic duct"},
+{"cat": "mcq", "n": 117, "q": "The pancreatic duct joins the:", "opts": ["Common bile duct", "Cystic duct", "Hepatic vein", "Ureter"], "c": 0, "exp": "الـ pancreatic duct بيتحد مع CBD"},
+{"cat": "mcq", "n": 118, "q": "The pancreatic duct and CBD open into which part of the duodenum?", "opts": ["1st part", "2nd part", "3rd part", "4th part"], "c": 1, "exp": "الاتنين بيفتحوا في 2nd part"},
+{"cat": "mcq", "n": 119, "q": "The CBD carries bile from the liver to the:", "opts": ["Duodenum", "Kidney", "Spleen", "Stomach"], "c": 0, "exp": "CBD بيوصل bile للـ duodenum"},
+{"cat": "mcq", "n": 120, "q": "Bile helps in the breakdown of:", "opts": ["Carbohydrates", "Fats", "Vitamins", "Proteins"], "c": 1, "exp": "bile بيساعد في تكسير fats"},
+{"cat": "mcq", "n": 121, "q": "Gastric juice produced by the stomach is made of:", "opts": ["Insulin and bile", "Bile and urine", "Water only", "Enzymes and acids"], "c": 3, "exp": "gastric juice مكون من enzymes وacids"},
+{"cat": "mcq", "n": 122, "q": "The duodenal secretions are alkaline and help to:", "opts": ["Neutralize the stomach acid", "Filter the blood", "Produce bile", "Store urine"], "c": 0, "exp": "إفرازات alkaline بتعادل حمض المعدة"},
+{"cat": "mcq", "n": 123, "q": "The gall bladder is shaped like a:", "opts": ["Bean", "Triangle", "Corn cob", "Pear"], "c": 3, "exp": "الـ gall bladder شكله pear"},
+{"cat": "mcq", "n": 124, "q": "The two main parts of the gall bladder are:", "opts": ["Hilum and calyx", "Fundus and neck", "Body and pylorus", "Head and tail"], "c": 1, "exp": "جزئينه fundus وneck"},
+{"cat": "mcq", "n": 125, "q": "The gall bladder:", "opts": ["Produces insulin", "Filters the blood", "Stores and concentrates bile", "Produces bile"], "c": 2, "exp": "وظيفته يخزن ويركز bile"},
+{"cat": "mcq", "n": 126, "q": "Bile is produced in the:", "opts": ["Liver", "Gall bladder", "Duodenum", "Pancreas"], "c": 0, "exp": "الـ bile بيتصنع في الكبد"},
+{"cat": "mcq", "n": 127, "q": "After eating, the gall bladder contracts to release bile into the:", "opts": ["Cystic duct", "Hepatic vein", "Pancreatic duct", "Ureter"], "c": 0, "exp": "بعد الأكل بينقبض ويطلع bile في cystic duct"},
+{"cat": "mcq", "n": 128, "q": "The cystic duct opens into the:", "opts": ["Ureter", "Common bile duct (CBD)", "Pancreatic duct", "Hepatic vein"], "c": 1, "exp": "الـ cystic duct بيفتح في CBD"},
+{"cat": "mcq", "n": 129, "q": "The spleen is divided into how many zones?", "opts": ["2", "3", "5", "4"], "c": 1, "exp": "الـ spleen 3 zones"},
+{"cat": "mcq", "n": 130, "q": "The middle zone of the spleen marks the:", "opts": ["Hilum", "Calyx", "Pylorus", "Fundus"], "c": 0, "exp": "الـ middle zone عنده الـ hilum"},
+{"cat": "mcq", "n": 131, "q": "The splenic hilum contains the:", "opts": ["Bile duct", "Splenic artery and vein", "Ureter", "Hepatic artery and vein"], "c": 1, "exp": "الـ hilum فيه splenic artery وvein"},
+{"cat": "mcq", "n": 132, "q": "The spleen helps with:", "opts": ["Digestion of fats", "Making insulin", "Immunity", "Storing bile"], "c": 2, "exp": "الـ spleen ليه دور في immunity"},
+{"cat": "mcq", "n": 133, "q": "The spleen filters the blood and removes:", "opts": ["Urine", "Bile", "Gastric acid", "Old or damaged RBCs"], "c": 3, "exp": "بيشيل RBCs القديمة أو التالفة"},
+{"cat": "mcq", "n": 134, "q": "The spleen controls the levels of:", "opts": ["Bile", "Blood cells (WBCs, RBCs, platelets)", "Urine volume", "Insulin"], "c": 1, "exp": "بيتحكم في مستوى blood cells"},
+{"cat": "mcq", "n": 135, "q": "A normal person has how many kidneys?", "opts": ["3", "2", "4", "1"], "c": 1, "exp": "الإنسان الطبيعي ليه 2 kidneys"},
+{"cat": "mcq", "n": 136, "q": "The kidney is shaped like a:", "opts": ["Bean", "Sphere", "Corn cob", "Pear"], "c": 0, "exp": "الكلية شكلها bean"},
+{"cat": "mcq", "n": 137, "q": "Each kidney is made up of how many zones?", "opts": ["3", "5", "4", "2"], "c": 0, "exp": "الكلية 3 zones"},
+{"cat": "mcq", "n": 138, "q": "The renal hilum is at the:", "opts": ["Middle zone", "Upper zone", "Outer surface", "Lower zone"], "c": 0, "exp": "الـ renal hilum في middle zone"},
+{"cat": "mcq", "n": 139, "q": "The renal hilum contains the renal artery, renal vein and the:", "opts": ["Splenic artery", "Ureter", "Portal vein", "Bile duct"], "c": 1, "exp": "التالت في الـ hilum هو ureter"},
+{"cat": "mcq", "n": 140, "q": "If there is a stone or back-pressure, each kidney zone is called a:", "opts": ["Calyx", "Fundus", "Hilum", "Fissure"], "c": 0, "exp": "مع stone أو back-pressure الـ zone اسمها calyx"},
+{"cat": "mcq", "n": 141, "q": "Each kidney is normally connected to:", "opts": ["The same single ureter", "A separate ureter", "The gall bladder", "The pancreas"], "c": 1, "exp": "كل كلية ليها ureter منفصل"},
+{"cat": "mcq", "n": 142, "q": "The two ureters drain urine into how many bladders?", "opts": ["One", "Four", "Three", "Two"], "c": 0, "exp": "الحالبين بيصبوا في bladder واحدة"},
+{"cat": "mcq", "n": 143, "q": "Urine passes out of the body through the:", "opts": ["Ureter", "Pancreatic duct", "Cystic duct", "Urethra"], "c": 3, "exp": "البول بيخرج من urethra"},
+{"cat": "mcq", "n": 144, "q": "The tube that carries urine from the kidney to the bladder is the:", "opts": ["Urethra", "CBD", "Ureter", "Cystic duct"], "c": 2, "exp": "الـ ureter من الكلية للـ bladder"},
+{"cat": "mcq", "n": 145, "q": "The spleen and kidneys are better seen in which view?", "opts": ["Sagittal view", "Coronal view", "None of the above", "Axial view"], "c": 1, "exp": "coronal view بيوضح الـ spleen والكليتين أفضل"},
+{"cat": "mcq", "n": 146, "q": "Which two organs share a three-zone division with the hilum in the middle zone?", "opts": ["Liver and stomach", "Heart and lungs", "Spleen and kidneys", "Pancreas and gall bladder"], "c": 2, "exp": "الاتنين 3 zones والـ hilum في النص"},
+{"cat": "mcq", "n": 147, "q": "The stomach lies between the esophagus and the:", "opts": ["Colon", "Bladder", "Rectum", "Duodenum"], "c": 3, "exp": "المعدة بين esophagus وduodenum"},
+{"cat": "mcq", "n": 148, "q": "The gall bladder is seen on which side of the abdomen?", "opts": ["Right", "Pelvis only", "Midline only", "Left"], "c": 0, "exp": "الـ gall bladder على اليمين"},
+{"cat": "mcq", "n": 149, "q": "Which organ produces gastric juice?", "opts": ["Kidney", "Stomach", "Gall bladder", "Spleen"], "c": 1, "exp": "المعدة بتفرز gastric juice"},
+{"cat": "mcq", "n": 150, "q": "Which organ produces alkaline secretions that neutralize the stomach acid?", "opts": ["Gall bladder", "Kidney", "Duodenum", "Spleen"], "c": 2, "exp": "الـ duodenum بيفرز إفرازات alkaline"},
+{"cat": "short", "n": 1, "q": "Who designed the first CT scanner?", "opts": ["Sir Godfrey Hounsfield"], "c": 0, "exp": "Godfrey Hounsfield هو مخترع الجهاز"},
+{"cat": "short", "n": 2, "q": "Which part of the CT machine contains the X-ray tube and detectors?", "opts": ["Gantry"], "c": 0, "exp": "الـ Gantry بيضم الـ X-ray tube والـ detectors"},
+{"cat": "short", "n": 3, "q": "What are the 3 main components of the brain?", "opts": ["Cerebrum, cerebellum, brainstem"], "c": 0, "exp": "دي المكونات الرئيسية الثلاثة للمخ"},
+{"cat": "short", "n": 4, "q": "What fluid fills the lateral ventricles?", "opts": ["CSF"], "c": 0, "exp": "الـ ventricles مليانة CSF"},
+{"cat": "short", "n": 5, "q": "What continues downward from the brainstem?", "opts": ["Spinal cord"], "c": 0, "exp": "الـ brainstem بيكمل كـ spinal cord"},
+{"cat": "short", "n": 6, "q": "What is the bifurcation of the trachea called?", "opts": ["Carina"], "c": 0, "exp": "تفرع الـ trachea اسمه carina"},
+{"cat": "short", "n": 7, "q": "How many lobes does the right lung have?", "opts": ["Three (upper, middle, lower)"], "c": 0, "exp": "الرئة اليمين فيها 3 lobes"},
+{"cat": "short", "n": 8, "q": "Which window is used to examine the lung parenchyma?", "opts": ["Lung (pulmonary) window"], "c": 0, "exp": "lung window بيوضح الـ parenchyma"},
+{"cat": "short", "n": 9, "q": "Which part of the aorta curves at the top of the mediastinum?", "opts": ["Aortic arch"], "c": 0, "exp": "الـ aortic arch هو الجزء المنحني"},
+{"cat": "short", "n": 10, "q": "Which vein divides the liver into right and left lobes?", "opts": ["Middle hepatic vein"], "c": 0, "exp": "middle hepatic vein بيفصل الفصين"},
+{"cat": "short", "n": 11, "q": "What is segment I of the liver called?", "opts": ["Caudate lobe"], "c": 0, "exp": "Segment I هو caudate lobe"},
+{"cat": "short", "n": 12, "q": "What percentage of the liver's blood supply comes from the portal vein?", "opts": ["75%"], "c": 0, "exp": "الـ portal vein بيدي 75% من الدم"},
+{"cat": "short", "n": 13, "q": "Which liver segment is seen near the gall bladder in the right lobe?", "opts": ["Segment V"], "c": 0, "exp": "Segment V قريب من الـ gall bladder"},
+{"cat": "short", "n": 14, "q": "Which liver segment lies between the MHV and LHV?", "opts": ["Segment IV"], "c": 0, "exp": "Segment IV بين MHV وLHV"},
+{"cat": "short", "n": 15, "q": "Which part of the pancreas lies within the 2nd part of the duodenum?", "opts": ["Head"], "c": 0, "exp": "رأس البنكرياس جوه 2nd part"},
+{"cat": "short", "n": 16, "q": "What does the gall bladder store?", "opts": ["Bile"], "c": 0, "exp": "الـ gall bladder بيخزن bile"},
+{"cat": "short", "n": 17, "q": "What is each kidney zone called when there is a stone or back-pressure?", "opts": ["Calyx"], "c": 0, "exp": "اسم الـ zone في الحالة دي calyx"},
+{"cat": "short", "n": 18, "q": "What does the middle zone of the spleen and kidney mark?", "opts": ["The hilum"], "c": 0, "exp": "الـ middle zone بتحدد مكان الـ hilum"},
+{"cat": "short", "n": 19, "q": "Which duct joins the CBD to open into the duodenum?", "opts": ["Pancreatic duct"], "c": 0, "exp": "الـ pancreatic duct بيتحد مع CBD"},
+{"cat": "short", "n": 20, "q": "Which organ looks like a corn cob on CT?", "opts": ["Pancreas"], "c": 0, "exp": "البنكرياس شكله corn cob"}
+];
+const SEC=[["CT Intro",q=>q.cat=="mcq"&&q.n<=10],["CT Brain",q=>q.cat=="mcq"&&q.n>10&&q.n<=30],["CT Chest",q=>q.cat=="mcq"&&q.n>30&&q.n<=60],["Abdomen & Pelvis 1",q=>q.cat=="mcq"&&q.n>60&&q.n<=100],["Abdomen & Pelvis 2",q=>q.cat=="mcq"&&q.n>100],["Short Answer",q=>q.cat=="short"]];
+const $=id=>document.getElementById(id),KEY="ctQuiz";
+let sel=-1,S=null,timer;
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>ALL.map((q,i)=>i).filter(i=>sel<0||SEC[sel][1](ALL[i]));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function chips(){$("cats").innerHTML=["الكل",...SEC.map(s=>s[0])].map((n,i)=>`<button class="chip ${sel==i-1?'on':''}" onclick="sel=${i-1};chips()">${n}</button>`).join("");$("count").textContent=pool().length}
+function begin(ids){let list=ids||pool();if($("shQ").checked)list=SEC.flatMap(s=>mix(list.filter(i=>s[1](ALL[i]))));
+S={t:0,items:list.map(i=>{const o=ALL[i].opts.map((_,k)=>k);return{i,o:$("shO").checked?mix(o):o,a:null,r:null,show:false}})};run()}
+function run(){$("start").classList.add("hide");$("quiz").classList.remove("hide");$("bar").classList.remove("hide");$("result").classList.add("hide");
+let last="";$("cards").innerHTML=S.items.map((x,k)=>{const s=SEC.find(s=>s[1](ALL[x.i]))[0],h=s!=last?`<div class="sec">${last=s}</div>`:"";return h+`<div class="q" id="q${k}"></div>`}).join("");
+S.items.forEach((_,k)=>draw(k));stats();clearInterval(timer);timer=setInterval(()=>{S.t++;clock();save()},1000);scrollTo(0,0)}
+function draw(k){const x=S.items[k],q=ALL[x.i],el=$("q"+k);let h=`<span class="num">${q.n}</span><div class="qt">${q.q}</div>`;
+if(q.cat=="short"){if(!x.show)h+=`<button class="opt" onclick="reveal(${k})">👁 إظهار الإجابة</button>`;else{h+=`<div class="opt ok">${q.opts[0]}</div>`;if(x.r===null)h+=`<button class="opt" onclick="mark(${k},true)">✅ جاوبت صح</button><button class="opt" onclick="mark(${k},false)">❌ جاوبت غلط</button>`}}
+else h+=x.o.map((o,p)=>`<button class="opt ${x.a===null?'':o==q.c?'ok':o==x.a?'no':''}" ${x.a===null?'':'disabled'} onclick="pick(${k},${o})">${"ABCD"[p]}. ${q.opts[o]}</button>`).join("");
+if(x.r!==null)h+=`<div class="fb" dir="rtl">${x.r?'✅':'❌'} ${q.exp}</div>`;el.innerHTML=h;el.className="q"+(x.r===null?"":x.r?" ok":" no")}
+function pick(k,o){const x=S.items[k];x.a=o;x.r=o==ALL[x.i].c;done(k)}
+function reveal(k){S.items[k].show=true;draw(k);save()}
+function mark(k,r){S.items[k].r=r;done(k)}
+function done(k){draw(k);stats();save()}
+function clock(){$("sT").textContent=`⏱ ${S.t/60|0}:${String(S.t%60).padStart(2,"0")}`}
+function stats(){const n=S.items.length,d=S.items.filter(x=>x.r!==null).length,c=S.items.filter(x=>x.r).length;
+$("sN").textContent=d+"/"+n;$("sC").textContent="✅ "+c;$("sW").textContent="❌ "+(d-c);$("sP").textContent="📊 "+(d?Math.round(c/d*100):0)+"%";$("fill").style.width=d/n*100+"%";clock();
+$("map").innerHTML=S.items.map((x,k)=>`<button class="${x.r===null?'':x.r?'ok':'no'}" onclick="go(${k})">${ALL[x.i].cat=="short"?"S":""}${ALL[x.i].n}</button>`).join("")}
+function go(k){$("map").classList.add("hide");$("q"+k).scrollIntoView({behavior:"smooth"})}
+function finish(){const left=S.items.findIndex(x=>x.r===null),r=$("result");const n=S.items.length,c=S.items.filter(x=>x.r).length,w=S.items.filter(x=>x.r===false).length;
+r.classList.remove("hide");r.innerHTML=`<h1>${Math.round(c/n*100)}%</h1><p>✅ ${c} · ❌ ${w} · بدون إجابة ${n-c-w} · من ${n}</p>${left<0?'':`<button class="big" onclick="go(${left})">روح لأول سؤال بدون إجابة</button>`}${w?'<button class="big" onclick="begin(S.items.filter(x=>x.r===false).map(x=>x.i))">راجع الغلط</button>':''}<button class="big" onclick="begin(S.items.map(x=>x.i))">إعادة الاختبار</button>`;r.scrollIntoView()}
+function home(){clearInterval(timer);save();$("quiz").classList.add("hide");$("bar").classList.add("hide");$("start").classList.remove("hide");resume();scrollTo(0,0)}
+function resume(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){}$("resume").innerHTML=v?'<button class="big" style="margin-bottom:16px">⏯ كمل من مكانك</button>':"";if(v)$("resume").firstChild.onclick=()=>{S=v;run()}}
+chips();resume();
+</script></body></html>
